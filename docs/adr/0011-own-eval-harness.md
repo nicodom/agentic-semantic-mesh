@@ -1,6 +1,6 @@
 # 11. A pytest eval harness with results in Langfuse
 
-Status: Accepted (2026-10-27)
+Status: Superseded by [26](0026-eval-cases-in-python-run-in-vitest.md) (2026-12-01)
 
 ## Context
 
