@@ -6,8 +6,8 @@ AI agents over real-time event streams, grounded in a semantic data mesh. Read `
 
 The owner is an engineering leader using this project to build hands-on depth in LLM and agent engineering, and to explain the trade-offs in interviews and talks. So:
 
-- **Explain as you build.** When introducing a concept, library or pattern the owner may not have used (Temporal determinism, MCP, OTel GenAI conventions, pgvector, tool calling), say briefly what it is and why it is used here.
-- **Prefer understanding over speed.** No agent frameworks (LangChain, LangGraph, CrewAI). Agent loops and tool calling are written directly against the provider SDKs.
+- **Explain as you build.** When introducing a concept, library or pattern the owner may not have used (Effect, Temporal determinism, MCP, OTel GenAI conventions, pgvector, tool calling), say briefly what it is and why it is used here.
+- **Prefer understanding over speed.** No agent frameworks (LangChain, LangGraph, CrewAI, or Effect's `ai` module). Agent loops and tool calling are written directly against the provider SDKs.
 - **Quality over deadlines.** There are no fixed dates; do not cut scope to hit one.
 
 ## Decisions
@@ -18,7 +18,9 @@ The owner is an engineering leader using this project to build hands-on depth in
 
 ## Conventions
 
-- Python, managed with `uv`. Type hints throughout; `ruff` for lint and format; `pytest` for tests and evals.
+- Two languages, split by layer (ADR 0024). They meet only through Kafka topics with Avro schemas, MCP and data files, never by importing each other's code.
+  - Python for data: the generator, ground truth, Flink tooling, eval cases. Managed with `uv`; type hints throughout; `ruff` for lint and format; `pytest` for tests.
+  - TypeScript with Effect 4 for agents and services, in the pnpm workspace under `ts/` (ADR 0025). Node 24, strict mode; Biome for lint and format; Vitest with `@effect/vitest` for tests and evals. Effect's `workflow` module is not used until M3 decides on the workflow engine (#31).
 - Stream processing in Flink SQL (no JVM code).
 - Everything runs locally via `docker compose`; no service may require a paid cloud account.
 - LLM access only through the provider interface (Claude, OpenAI, local via Ollama). Default to the local model for development runs.

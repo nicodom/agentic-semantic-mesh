@@ -10,7 +10,7 @@ A project good enough to explain in depth: a working system, the decisions behin
 
 | Area | Decision | ADR |
 |---|---|---|
-| Language | Python for agents and services; Flink SQL for stream processing | [0002](adr/0002-python-and-flink-sql.md) |
+| Language | Python for data (generator, ground truth, Flink tooling, eval cases); TypeScript with Effect for agents and services; Flink SQL for stream processing | [0024](adr/0024-python-for-data-typescript-effect-for-agents.md) (supersedes [0002](adr/0002-python-and-flink-sql.md)), [0025](adr/0025-typescript-toolchain.md) |
 | Infrastructure | Local-first Docker Compose; anyone can run the demo | [0003](adr/0003-local-first-docker-compose.md) |
 | Data | Synthetic e-commerce events from a generator with known ground truth; a real public stream later as a second source | [0004](adr/0004-synthetic-ecommerce-domain.md) |
 | Models | Claude, OpenAI and a local open model behind one provider interface | [0005](adr/0005-multi-provider-llm-interface.md) |
@@ -20,15 +20,15 @@ A project good enough to explain in depth: a working system, the decisions behin
 | Stores | Postgres + pgvector for retrieval; Neo4j for the semantic graph | [0008](adr/0008-postgres-pgvector-and-neo4j.md) |
 | Observability | OpenTelemetry (GenAI conventions) + self-hosted Langfuse | [0009](adr/0009-opentelemetry-and-langfuse.md) |
 | Guardrails | Policy-as-code against excessive agency (OWASP LLM06), enforced at the MCP layer; risk tiers decide between automatic execution and human approval | [0019](adr/0019-risk-tiered-autonomy.md) (supersedes [0010](adr/0010-guardrails-as-policy-as-code.md)) |
-| Evals | Own pytest harness; ground truth from the generator; results in Langfuse | [0011](adr/0011-own-eval-harness.md) |
+| Evals | Own harness: cases built from the generator's ground truth in Python, run in Vitest; results in Langfuse | [0026](adr/0026-eval-cases-in-python-run-in-vitest.md) (supersedes [0011](adr/0011-own-eval-harness.md)) |
 | Budget | €50/month hard cap on paid LLM APIs | [0012](adr/0012-llm-api-budget-cap.md) |
 
-Conventions: MIT licence, Python managed with `uv`, CI on GitHub Actions running evals against the local model.
+Conventions: MIT licence, Python managed with `uv`, TypeScript with pnpm on Node, CI on GitHub Actions running evals against the local model.
 
 ## Out of scope (for now)
 
 - Production deployment, multi-user auth, a UI beyond what a demo needs.
-- Agent frameworks (LangChain, LangGraph, CrewAI): the point is to understand the mechanics.
+- Agent frameworks (LangChain, LangGraph, CrewAI, Effect's `ai` module): the point is to understand the mechanics.
 - Formal proofs over the ontology. Open question for M2: whether to model the semantic mesh as an OWL/SHACL ontology (e.g. with [open-ontologies](https://github.com/fabio-rovai/open-ontologies)) projected into Neo4j. To be decided in an ADR at the start of M2 ([#19](https://github.com/nicodom/agentic-semantic-mesh/issues/19)).
 
 ## Later
