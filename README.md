@@ -21,6 +21,10 @@ The system has two agent modes over one event platform:
 
 ## Target architecture
 
+[![The architecture in 3D: three floors, from the event platform (Kafka, Flink SQL, Iceberg) through the semantic mesh (data products, MCP server, Neo4j, pgvector) to the agents (provider interface, assistant, anomaly workflow, policy gate, human approval), with events flowing between them.](docs/images/architecture-3d.gif)](https://nicodom.github.io/agentic-semantic-mesh/)
+
+**[Explore it in 3D](https://nicodom.github.io/agentic-semantic-mesh/):** rotate the floors, click a component to see what it does and which ADR decided it, and switch between milestones to see what each one adds.
+
 ```
  synthetic e-commerce events ──► Kafka topics ◄──► Flink SQL jobs (metrics, anomalies: written back to Kafka)
                                    │
