@@ -1,0 +1,25 @@
+{
+  // Shared by every package. Node 24 runs the .ts sources directly (type stripping), so
+  // nothing is emitted: tsc only type-checks, and only erasable TypeScript syntax is allowed.
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    // Effect diagnostics (e.g. an Effect created but never run), reported by `effect-tsgo tsc`.
+    // Unstable Effect APIs fail the check unless allowed here: @effect/vitest's test helpers are
+    // marked unstable, which is acceptable for tests at a pinned version.
+    "plugins": [{ "name": "@effect/language-service", "allowedUnstableApis": ["@effect/vitest"] }]
+  }
+}

@@ -20,3 +20,6 @@ data/local/
 .idea/
 .vscode/
 graphify-out/
+
+# TypeScript (ADR 0025)
+node_modules/

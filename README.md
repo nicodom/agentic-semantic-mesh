@@ -54,21 +54,21 @@ There are no fixed dates: each milestone is done when it works and its decisions
 
 ## Develop
 
-Prerequisites: a Docker runtime ([OrbStack](https://orbstack.dev) is used here, any works; [ADR 0013](docs/adr/0013-orbstack-container-runtime.md)), [`uv`](https://docs.astral.sh/uv/), and [Ollama](https://ollama.com) with the default local model ([ADR 0014](docs/adr/0014-qwen3-14b-local-model.md)):
+Prerequisites: a Docker runtime ([OrbStack](https://orbstack.dev) is used here, any works; [ADR 0013](docs/adr/0013-orbstack-container-runtime.md)), [`uv`](https://docs.astral.sh/uv/) for Python, Node.js 24 (the version in `.nvmrc`) and [pnpm](https://pnpm.io) for TypeScript ([ADR 0025](docs/adr/0025-typescript-toolchain.md)), and [Ollama](https://ollama.com) with the default local model ([ADR 0014](docs/adr/0014-qwen3-14b-local-model.md)):
 
 ```sh
 ollama pull qwen3:14b
 cp .env.example .env   # then fill in
-make install           # Python 3.12 and dependencies into .venv
+make install           # Python 3.12 and dependencies into .venv; TypeScript dependencies into ts/node_modules
 make lint test
 make up smoke          # start the local stack, then check data flows through it
 ```
 
 | Target | Does |
 |---|---|
-| `make install` | Install Python and dependencies |
-| `make lint` / `make fmt` | Check / fix lint and formatting (ruff) |
-| `make test` | Unit tests: no LLM calls, no running stack |
+| `make install` | Install Python and TypeScript dependencies |
+| `make lint` / `make fmt` | Check / fix lint and formatting (ruff, Biome); `lint` also type-checks TypeScript, including Effect's diagnostics |
+| `make test` | Unit tests, Python (pytest) and TypeScript (Vitest): no LLM calls, no running stack |
 | `make up` / `make down` | Start the local stack and wait until healthy / stop it, keeping data |
 | `make clean` | Stop the stack and delete its data |
 | `make smoke` | Smoke tests against the running stack: Kafka, Iceberg, topic → Flink → Iceberg, the event generator, and the Flink jobs against the ground truth |
@@ -89,6 +89,16 @@ The local stack ([`compose.yaml`](compose.yaml)) uses about 2 GB of memory:
 | Flink 2.2 | UI on [localhost:8081](http://localhost:8081) | SQL client: `docker compose exec jobmanager ./bin/sql-client.sh` |
 | Iceberg REST catalog | `localhost:8181` | [ADR 0016](docs/adr/0016-reference-iceberg-rest-catalog.md) |
 | RustFS (S3) | API `localhost:9000`, console [localhost:9001](http://localhost:9001) | Login `asm-local` / `asm-local-secret` (local defaults); [ADR 0017](docs/adr/0017-rustfs-object-storage.md) |
+
+### Code layout
+
+| Path | Language | Holds |
+|---|---|---|
+| `src/agentic_mesh/`, `tests/` | Python (`uv`) | Event generator and ground truth, Flink job tooling, smoke tests |
+| `src/agentic_mesh/flink/sql/`, `schemas/` | Flink SQL, Avro | Metric queries and topic schemas |
+| `ts/packages/` | TypeScript with Effect (pnpm workspace) | Provider interface (`providers`), later the agents and MCP servers |
+
+`ts/` runs its `.ts` files directly on Node 24, without a build step. Type checking uses Effect's build of the TypeScript 7 compiler (`effect-tsgo tsc`), which also reports Effect-specific mistakes such as an Effect that is created but never run.
 
 ### Events and ground truth
 

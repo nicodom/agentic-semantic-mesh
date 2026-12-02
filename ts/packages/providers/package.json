@@ -1,0 +1,14 @@
+{
+  "name": "@agentic-mesh/providers",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "effect": "4.1.7"
+  }
+}
