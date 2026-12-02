@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Semantic Mesh in 3D</title>
+<meta name="description" content="An interactive 3D map of agentic-semantic-mesh: events flow through Kafka and Flink into Iceberg, a semantic mesh exposes data products, and agents act on them under policy.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect x=%271%27 y=%2711%27 width=%2714%27 height=%274%27 fill=%27%23232a4a%27/%3E%3Crect x=%271%27 y=%276%27 width=%2714%27 height=%274%27 fill=%27%232f8f83%27/%3E%3Crect x=%271%27 y=%271%27 width=%2714%27 height=%274%27 fill=%27%238e5bb5%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3efe6;
+    --panel: #fffdf8;
+    --ink: #1f2440;
+    --muted: #5d6178;
+    --line: #d9d2c3;
+    --navy: #232a4a;
+    --purple: #8e5bb5;
+    --orange: #e0814f;
+    --teal: #2f8f83;
+    --gold: #c9962f;
+    --chip: #ece6d8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.45 Lato, system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; touch-action: none; }
+
+  header {
+    position: fixed; top: 16px; left: 16px; right: 16px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between;
+    pointer-events: none;
+  }
+  header > * { pointer-events: auto; }
+  .title h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: .2px; }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; max-width: 46ch; }
+  .title a { color: inherit; }
+
+  .milestones { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+  .milestones button {
+    border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 700; font-size: 13px;
+    padding: 6px 10px; border-radius: 7px; cursor: pointer;
+  }
+  .milestones button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .milestones button:focus-visible, .list button:focus-visible, .close:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  aside {
+    position: fixed; right: 16px; top: 96px; width: 340px; max-height: calc(100% - 180px); overflow: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+    box-shadow: 0 8px 24px rgba(31, 36, 64, .08);
+  }
+  aside[hidden] { display: none; }
+  aside h2 { margin: 0 28px 6px 0; font-size: 18px; }
+  aside p { margin: 8px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+  .chip { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
+  .chip.built { background: #d6ebe7; color: #1f6b61; }
+  .chip.progress { background: #f6e3c4; color: #7a5513; }
+  .chip.planned { background: #e7e2f0; color: #5c3f7a; }
+  .refs { font-size: 13px; color: var(--muted); }
+  .refs a { color: var(--teal); font-weight: 700; }
+  .close { position: absolute; top: 10px; right: 10px; border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); }
+
+  .legend {
+    position: fixed; left: 16px; bottom: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 14px; font-size: 12.5px; display: grid; gap: 4px;
+  }
+  .legend .row { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .sw.ring { background: transparent; border: 2px solid var(--navy); }
+  .sw.ghost { background: transparent; border: 1.5px dashed var(--muted); }
+  .hint { color: var(--muted); }
+
+  details.list {
+    position: fixed; right: 16px; bottom: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 8px 12px; font-size: 13px; max-width: 340px; max-height: 40%; overflow: auto;
+  }
+  details.list summary { cursor: pointer; font-weight: 700; }
+  details.list ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 2px; }
+  details.list button { border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; padding: 2px 0; text-align: left; }
+  details.list button:hover { color: var(--teal); }
+  details.list .floor { margin-top: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+
+  .label {
+    font-size: 12px; font-weight: 700; color: var(--ink); background: rgba(255, 253, 248, .88);
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; white-space: nowrap;
+    pointer-events: none; transition: opacity .3s;
+  }
+  .label.dim { opacity: .35; }
+  .floor-label { font-size: 13px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase; color: #fff; padding: 4px 10px; border-radius: 6px; pointer-events: none; }
+
+  body.capture header .milestones, body.capture header .title p, body.capture aside, body.capture details.list, body.capture .legend { display: none; }
+
+  @media (max-width: 720px) {
+    .title p { display: none; }
+    aside { left: 16px; right: 16px; width: auto; top: auto; bottom: 16px; max-height: 50%; }
+    .legend { display: none; }
+    details.list { left: 16px; right: auto; bottom: 16px; }
+    aside:not([hidden]) ~ details.list { display: none; }
+    .label { display: none; }
+    .floor-label { font-size: 11px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+
+<header>
+  <div class="title">
+    <h1>agentic-semantic-mesh</h1>
+    <p>Events stream into a lake, a semantic mesh turns data into products, and agents act on them under policy. Drag to rotate, scroll to zoom, click a component. <a href="https://github.com/nicodom/agentic-semantic-mesh">Repository</a></p>
+  </div>
+  <div class="milestones" role="group" aria-label="Show components up to a milestone">
+    <button type="button" data-m="1">M1 thin slice</button>
+    <button type="button" data-m="2">M2 semantic mesh</button>
+    <button type="button" data-m="3" aria-pressed="true">M3 workflow</button>
+  </div>
+</header>
+
+<aside id="panel" hidden aria-live="polite">
+  <button class="close" type="button" aria-label="Close">×</button>
+  <h2 id="p-title"></h2>
+  <div class="chips" id="p-chips"></div>
+  <p id="p-desc"></p>
+  <p class="refs" id="p-refs"></p>
+</aside>
+
+<div class="legend">
+  <div class="row"><span class="sw" style="background:var(--navy)"></span>Built</div>
+  <div class="row"><span class="sw ring"></span>In progress (pulsing)</div>
+  <div class="row"><span class="sw ghost"></span>Planned</div>
+  <div class="row hint">Moving dots: data and calls flowing</div>
+</div>
+
+<details class="list">
+  <summary>All components</summary>
+  <div id="list"></div>
+</details>
+
+<noscript><p style="padding:96px 16px">This page needs JavaScript for the 3D view. The architecture is also described in the <a href="https://github.com/nicodom/agentic-semantic-mesh#target-architecture">README</a>.</p></noscript>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+
+const REPO = "https://github.com/nicodom/agentic-semantic-mesh";
+const ADR = {
+  5: "0005-multi-provider-llm-interface", 6: "0006-temporal-for-agentic-workflow", 7: "0007-semantic-mesh-of-data-products",
+  8: "0008-postgres-pgvector-and-neo4j", 9: "0009-opentelemetry-and-langfuse", 14: "0014-qwen3-14b-local-model",
+  15: "0015-apache-kafka-kraft", 16: "0016-reference-iceberg-rest-catalog", 17: "0017-rustfs-object-storage",
+  18: "0018-kafka-topics-first-iceberg-materialization", 19: "0019-risk-tiered-autonomy",
+  20: "0020-avro-with-confluent-schema-registry", 21: "0021-python-event-generator-with-event-time",
+  23: "0023-flink-metric-jobs-and-materialization", 24: "0024-python-for-data-typescript-effect-for-agents",
+  26: "0026-eval-cases-in-python-run-in-vitest",
+};
+
+// Floors, bottom to top.
+const FLOORS = [
+  { name: "Event platform", y: 0, color: "#232a4a" },
+  { name: "Semantic mesh", y: 7, color: "#2f8f83" },
+  { name: "Agents", y: 14, color: "#8e5bb5" },
+];
+
+// status: built | progress | planned. m: the milestone that adds it.
+const NODES = [
+  // Event platform
+  { id: "generator", label: "Event generator", floor: 0, at: [-15, 0], m: 1, status: "built", lang: "Python", shape: "box",
+    desc: "Simulates shopper sessions (carts, checkouts, payments, orders, stock, returns) with event time, live or as a seeded backfill, and injects scenarios such as a payment-provider outage. It writes a ground-truth log with the exact counts, which checks the Flink jobs and scores the agent.", adr: [21] },
+  { id: "kafka", label: "Kafka topics", floor: 0, at: [-8, 0], m: 1, status: "built", lang: "Infrastructure", shape: "stack",
+    desc: "One topic per event type, Avro-encoded with schemas in Confluent Schema Registry. Topics come first: everything downstream reads them.", adr: [15, 20] },
+  { id: "flink", label: "Flink SQL metric jobs", floor: 0, at: [-1, -5], m: 1, status: "built", lang: "Flink SQL", shape: "gear",
+    desc: "Windowed metrics by event time: orders per minute, checkout conversion and payment failure rate by provider per 5 minutes. They equal the generator's ground truth window by window, and resume from savepoints.", adr: [18, 23] },
+  { id: "metrics", label: "Metric topics", floor: 0, at: [6.5, -4], m: 1, status: "built", lang: "Infrastructure", shape: "stack",
+    desc: "metrics.orders_1m, metrics.checkout_funnel_5m and metrics.payments_by_provider_5m, with schemas owned by the repo.", adr: [23] },
+  { id: "materialize", label: "Materialization job", floor: 0, at: [-1, 4.5], m: 1, status: "built", lang: "Flink SQL", shape: "gear",
+    desc: "A pure copy of every event and metric topic into Iceberg tables, with each record's Kafka partition, offset and timestamp. Tableflow would replace it in a Confluent Cloud profile.", adr: [18, 23] },
+  { id: "lake", label: "Iceberg lake on RustFS", floor: 0, at: [7, 4.5], m: 1, status: "built", lang: "Infrastructure", shape: "cylinder",
+    desc: "Iceberg tables lake.shop.* and lake.metrics.*, registered in an Iceberg REST catalog, with data files in RustFS (S3-compatible).", adr: [16, 17] },
+  { id: "anomalies", label: "anomaly.detected", floor: 0, at: [14, -5], m: 3, status: "planned", lang: "Flink SQL", shape: "stack",
+    desc: "When a metric breaks its usual range (for example, conversion drops), an anomaly event starts the agentic workflow. Rules in Flink first; detection by an agent is a later experiment.", adr: [] },
+
+  // Semantic mesh
+  { id: "query", label: "Query engine", floor: 1, at: [6, 5], m: 1, status: "planned", lang: "Infrastructure", shape: "gear",
+    desc: "How the agent reads the lake: DuckDB inside the process or Trino as a service, decided in M1 step 6.", adr: [], issue: 12 },
+  { id: "products", label: "Data products + descriptors", floor: 1, at: [-3, 0], m: 2, status: "planned", lang: "Descriptors", shape: "box",
+    desc: "Streams and tables become data products, each with a descriptor: what it means, who owns it, its contract and who may use it. The agent finds data by meaning, not by table name.", adr: [7] },
+  { id: "mcp", label: "MCP server", floor: 1, at: [6, -3.5], m: 2, status: "planned", lang: "TypeScript", shape: "box",
+    desc: "Exposes data products, not raw topics, as tools over the Model Context Protocol. Policy is enforced here, outside the model.", adr: [7, 19] },
+  { id: "neo4j", label: "Neo4j semantic graph", floor: 1, at: [-11, 3], m: 2, status: "planned", lang: "Infrastructure", shape: "graph",
+    desc: "How data products, metrics, owners and business concepts relate, so the agent can follow meaning across products.", adr: [8] },
+  { id: "pgvector", label: "Postgres + pgvector", floor: 1, at: [-11, -3], m: 2, status: "planned", lang: "Infrastructure", shape: "cylinder",
+    desc: "Embeddings of descriptors and documentation for retrieval: finding the right data product for a question.", adr: [8] },
+
+  // Agents
+  { id: "providers", label: "Provider interface", floor: 2, at: [-14, 3], m: 1, status: "progress", lang: "TypeScript", shape: "box",
+    desc: "One interface for Claude, OpenAI and a local Qwen3 model via Ollama, written directly against the SDKs with typed errors, retries and timeouts in Effect. No agent framework.", adr: [5, 14, 24], issue: 11 },
+  { id: "assistant", label: "Assistant agent", floor: 2, at: [-6, -4], m: 1, status: "planned", lang: "TypeScript", shape: "agent",
+    desc: "Answers questions about the business right now (\"why did conversion drop in the last 10 minutes?\") through tool calls: raw tools in M1, data products through MCP from M2.", adr: [24], issue: 12 },
+  { id: "evals", label: "Evals", floor: 2, at: [-13, -6], m: 1, status: "planned", lang: "Python + TypeScript", shape: "box",
+    desc: "Cases built from the generator's ground truth in Python, run against each provider in Vitest: accuracy, latency and cost per answer, scores in Langfuse.", adr: [26], issue: 14 },
+  { id: "workflow", label: "Anomaly workflow", floor: 2, at: [0, 4.5], m: 3, status: "planned", lang: "TypeScript", shape: "agent",
+    desc: "An anomaly starts a durable workflow: plan an investigation, gather evidence through data products, propose an action. It survives crashes without repeating paid calls. Temporal or Effect's workflow module, decided in M3.", adr: [6], issue: 31 },
+  { id: "critic", label: "Second model challenges", floor: 2, at: [6, 5.5], m: 3, status: "planned", lang: "TypeScript", shape: "agent",
+    desc: "A second model critiques the diagnosis before any action is proposed.", adr: [6] },
+  { id: "policy", label: "Policy gate", floor: 2, at: [11.5, 1], m: 3, status: "planned", lang: "Policy as code", shape: "diamond",
+    desc: "A policy, not the model, decides: low-risk, reversible actions within limits run automatically and are reported; high-impact ones wait for a human.", adr: [19] },
+  { id: "human", label: "Human approves or rejects", floor: 2, at: [17, 5.5], m: 3, status: "planned", lang: "Human", shape: "human",
+    desc: "High-impact actions need a person in the loop. The approval is a durable pause in the workflow, possibly for hours.", adr: [19] },
+  { id: "action", label: "Action runs, reported", floor: 2, at: [17, -5], m: 3, status: "planned", lang: "TypeScript", shape: "box",
+    desc: "The action is executed and reported, with the workflow history as the audit trail.", adr: [6, 19] },
+
+  // Beside the floors
+  { id: "observability", label: "OpenTelemetry + Langfuse", floor: null, at: [-23, -6], m: 1, status: "planned", lang: "Infrastructure", shape: "tower",
+    desc: "One trace per question or workflow: a span per LLM call and per tool call, with tokens and cost (OpenTelemetry GenAI conventions).", adr: [9], issue: 13 },
+];
+
+const EDGES = [
+  ["generator", "kafka", 1], ["kafka", "flink", 1], ["flink", "metrics", 1], ["kafka", "materialize", 1],
+  ["metrics", "materialize", 1], ["materialize", "lake", 1], ["lake", "query", 1], ["query", "assistant", 1],
+  ["metrics", "assistant", 1], ["providers", "assistant", 1], ["generator", "evals", 1], ["evals", "assistant", 1],
+  ["assistant", "observability", 1],
+  ["lake", "products", 2], ["metrics", "products", 2], ["products", "mcp", 2], ["neo4j", "products", 2],
+  ["pgvector", "products", 2], ["mcp", "assistant", 2],
+  ["metrics", "anomalies", 3], ["anomalies", "workflow", 3], ["mcp", "workflow", 3], ["providers", "workflow", 3],
+  ["workflow", "critic", 3], ["critic", "policy", 3], ["policy", "action", 3, "low risk"], ["policy", "human", 3, "high impact"],
+  ["human", "action", 3], ["workflow", "observability", 3],
+];
+
+const FLOOR_OF = (n) => (n.floor === null ? 1 : n.floor);
+const COLORS = { 0: "#232a4a", 1: "#2f8f83", 2: "#8e5bb5" };
+const colorOf = (n) => (n.id === "human" ? "#e0814f" : n.id === "observability" ? "#c9962f" : n.id === "policy" ? "#2f8f83" : COLORS[FLOOR_OF(n)]);
+
+const params = new URLSearchParams(location.search);
+const capture = params.has("capture");
+if (capture) document.body.classList.add("capture");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches && !capture;
+
+// Renderer, camera, controls
+const host = document.getElementById("scene");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: capture });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+host.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.setSize(innerWidth, innerHeight);
+labels.domElement.style.position = "absolute";
+labels.domElement.style.inset = "0";
+labels.domElement.style.pointerEvents = "none";
+host.appendChild(labels.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#f3efe6");
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(2, 6.5, 0);
+controls.minDistance = 18;
+controls.maxDistance = 200;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotate = !capture && !reduceMotion;
+controls.autoRotateSpeed = 0.35;
+// Pull the camera back on narrow screens so the whole width of the floors stays in view.
+function frameCamera() {
+  const back = Math.max(1, 1.5 / camera.aspect) ** 0.85;
+  camera.position.set(2 + 24 * back, 6.5 + 18 * back, 44 * back);
+  camera.updateProjectionMatrix();
+  for (const t of floorTags) t.position.x = camera.aspect < 1 ? -6 : -20;
+}
+controls.addEventListener("start", () => { if (!capture) controls.autoRotate = false; });
+
+scene.add(new THREE.HemisphereLight("#ffffff", "#d8cfbd", 1.6));
+const sun = new THREE.DirectionalLight("#ffffff", 1.4);
+sun.position.set(20, 40, 25);
+scene.add(sun);
+
+// Floors
+const floorTags = [];
+for (const f of FLOORS) {
+  const plate = new THREE.Mesh(
+    new THREE.BoxGeometry(42, 0.25, 17),
+    new THREE.MeshStandardMaterial({ color: f.color, transparent: true, opacity: 0.1, roughness: 1 }),
+  );
+  plate.position.set(0, f.y - 0.9, 0);
+  scene.add(plate);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(plate.geometry), new THREE.LineBasicMaterial({ color: f.color, transparent: true, opacity: 0.45 }));
+  edge.position.copy(plate.position);
+  scene.add(edge);
+  const tag = document.createElement("div");
+  tag.className = "floor-label";
+  tag.textContent = f.name;
+  tag.style.background = f.color;
+  const t = new CSS2DObject(tag);
+  t.position.set(-20, f.y - 0.8, 8.5);
+  scene.add(t);
+  floorTags.push(t);
+}
+
+frameCamera();
+
+// Nodes
+function geometryFor(shape) {
+  switch (shape) {
+    case "stack": return new THREE.CylinderGeometry(1.1, 1.1, 1.8, 28);
+    case "cylinder": return new THREE.CylinderGeometry(1.4, 1.4, 1.6, 36);
+    case "gear": return new THREE.TorusGeometry(1.0, 0.38, 14, 30);
+    case "diamond": return new THREE.OctahedronGeometry(1.4);
+    case "agent": return new THREE.IcosahedronGeometry(1.25, 0);
+    case "human": return new THREE.CapsuleGeometry(0.7, 1.0, 6, 16);
+    case "graph": return new THREE.DodecahedronGeometry(1.2);
+    case "tower": return new THREE.CylinderGeometry(0.9, 0.9, 16, 24);
+    default: return new THREE.BoxGeometry(2.2, 1.4, 1.6);
+  }
+}
+
+const byId = new Map();
+const pickables = [];
+for (const n of NODES) {
+  const y = n.floor === null ? 7 : FLOORS[n.floor].y;
+  const color = new THREE.Color(colorOf(n));
+  const geo = geometryFor(n.shape);
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, transparent: true });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(n.at[0], y, n.at[1]);
+  if (n.shape === "gear") mesh.rotation.x = Math.PI / 2;
+  mesh.userData.node = n;
+  scene.add(mesh);
+  pickables.push(mesh);
+
+  const outline = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), new THREE.LineBasicMaterial({ color, transparent: true }));
+  mesh.add(outline);
+
+  let ring = null;
+  if (n.status === "progress") {
+    ring = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.07, 8, 48), new THREE.MeshBasicMaterial({ color: "#c9962f", transparent: true }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(n.at[0], y - 0.6, n.at[1]);
+    scene.add(ring);
+  }
+
+  const el = document.createElement("div");
+  el.className = "label";
+  el.textContent = n.label;
+  const label = new CSS2DObject(el);
+  label.position.set(0, n.shape === "tower" ? 9 : 1.9, 0);
+  label.center.set(0.5, 1);
+  mesh.add(label);
+
+  byId.set(n.id, { n, mesh, mat, outline, ring, el, pos: mesh.position });
+}
+
+// Edges with flowing dots
+const flows = [];
+const dotGeo = new THREE.SphereGeometry(0.16, 10, 10);
+for (const [from, to, m, note] of EDGES) {
+  const a = byId.get(from).pos.clone();
+  const b = byId.get(to).pos.clone();
+  if (to === "observability") b.y = a.y;
+  const mid = a.clone().lerp(b, 0.5);
+  mid.y += Math.abs(a.y - b.y) > 1 ? 0 : 2.2 + a.distanceTo(b) * 0.06;
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  const color = colorOf(byId.get(from).n);
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.5 }),
+  );
+  scene.add(line);
+  const count = Math.max(2, Math.round(curve.getLength() / 4));
+  const dots = new THREE.InstancedMesh(dotGeo, new THREE.MeshBasicMaterial({ color, transparent: true }), count);
+  scene.add(dots);
+  let tag = null;
+  if (note) {
+    const el = document.createElement("div");
+    el.className = "label";
+    el.style.fontStyle = "italic";
+    el.style.color = note === "high impact" ? "#b9602f" : "#1f6b61";
+    el.textContent = note;
+    tag = new CSS2DObject(el);
+    tag.position.copy(curve.getPoint(0.45));
+    tag.position.y -= 1.4;
+    scene.add(tag);
+  }
+  flows.push({ m, curve, line, dots, count, tag, offset: Math.random() });
+}
+
+// Milestone view
+let shownUpTo = 3;
+function applyMilestone(upTo) {
+  shownUpTo = upTo;
+  for (const b of document.querySelectorAll(".milestones button")) b.setAttribute("aria-pressed", String(Number(b.dataset.m) === upTo));
+  for (const { n, mat, outline, ring, el } of byId.values()) {
+    const inView = n.m <= upTo;
+    const solid = n.status !== "planned";
+    mat.opacity = inView ? (solid ? 1 : 0.28) : 0.06;
+    mat.depthWrite = inView && solid;
+    outline.material.opacity = inView ? 0.9 : 0.12;
+    if (ring) ring.visible = inView;
+    el.classList.toggle("dim", !inView);
+  }
+  for (const f of flows) {
+    const inView = f.m <= upTo;
+    f.line.material.opacity = inView ? 0.5 : 0.06;
+    f.dots.visible = inView;
+    if (f.tag) f.tag.element.classList.toggle("dim", !inView);
+  }
+}
+for (const b of document.querySelectorAll(".milestones button")) b.addEventListener("click", () => applyMilestone(Number(b.dataset.m)));
+applyMilestone(Number(params.get("m")) || 3);
+
+// Details panel and component list
+const panel = document.getElementById("panel");
+const STATUS = { built: ["Built", "built"], progress: ["In progress", "progress"], planned: ["Planned", "planned"] };
+let selected = null;
+function select(id) {
+  if (selected) selected.mesh.scale.setScalar(1);
+  selected = id ? byId.get(id) : null;
+  if (!selected) { panel.hidden = true; return; }
+  const { n } = selected;
+  selected.mesh.scale.setScalar(1.18);
+  document.getElementById("p-title").textContent = n.label;
+  const [statusText, statusClass] = STATUS[n.status];
+  const floorName = n.floor === null ? "Across all floors" : FLOORS[n.floor].name;
+  document.getElementById("p-chips").innerHTML =
+    `<span class="chip ${statusClass}">${statusText}</span><span class="chip">M${n.m}</span><span class="chip">${n.lang}</span><span class="chip">${floorName}</span>`;
+  document.getElementById("p-desc").textContent = n.desc;
+  const refs = [
+    ...n.adr.map((k) => `<a href="${REPO}/blob/main/docs/adr/${ADR[k]}.md" target="_blank" rel="noopener">ADR ${String(k).padStart(4, "0")}</a>`),
+    ...(n.issue ? [`<a href="${REPO}/issues/${n.issue}" target="_blank" rel="noopener">#${n.issue}</a>`] : []),
+  ];
+  document.getElementById("p-refs").innerHTML = refs.length ? `Decided in ${refs.join(" · ")}` : "";
+  panel.hidden = false;
+}
+panel.querySelector(".close").addEventListener("click", () => select(null));
+addEventListener("keydown", (e) => { if (e.key === "Escape") select(null); });
+
+const list = document.getElementById("list");
+[...FLOORS.map((f, i) => [f.name, NODES.filter((n) => n.floor === i)]), ["Beside the floors", NODES.filter((n) => n.floor === null)]]
+  .forEach(([name, nodes]) => {
+    const h = document.createElement("div");
+    h.className = "floor";
+    h.textContent = name;
+    list.append(h);
+    const ul = document.createElement("ul");
+    for (const n of nodes) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = `${n.label} (M${n.m}, ${STATUS[n.status][0].toLowerCase()})`;
+      b.addEventListener("click", () => select(n.id));
+      li.append(b);
+      ul.append(li);
+    }
+    list.append(ul);
+  });
+
+// Picking: a click without dragging selects
+const ray = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(pointer, camera);
+  const hit = ray.intersectObjects(pickables, false)[0];
+  select(hit ? hit.object.userData.node.id : null);
+});
+renderer.domElement.addEventListener("pointermove", (e) => {
+  pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(pointer, camera);
+  renderer.domElement.style.cursor = ray.intersectObjects(pickables, false).length ? "pointer" : "grab";
+});
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  renderer.setSize(innerWidth, innerHeight);
+  labels.setSize(innerWidth, innerHeight);
+  frameCamera();
+});
+
+// Capture mode (?capture, for the README GIF): swing ±17° around a near-front view every 10 s,
+// so the recording loops without a jump and never shows the floors from behind.
+let swingFrom = null;
+function swing(t) {
+  swingFrom ??= new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+  const s = swingFrom.clone();
+  s.theta = 0.28 + 0.3 * Math.sin((t * 2 * Math.PI) / 10);
+  camera.position.setFromSpherical(s).add(controls.target);
+}
+
+// Animation
+const m4 = new THREE.Matrix4();
+const timer = new THREE.Timer();
+function tick(now) {
+  timer.update(now);
+  const t = timer.getElapsed();
+  for (const f of flows) {
+    if (!f.dots.visible) continue;
+    for (let i = 0; i < f.count; i++) {
+      const u = reduceMotion ? (i + 0.5) / f.count : (f.offset + i / f.count + t * 0.12) % 1;
+      m4.makeTranslation(f.curve.getPoint(u));
+      f.dots.setMatrixAt(i, m4);
+    }
+    f.dots.instanceMatrix.needsUpdate = true;
+  }
+  for (const { ring, n } of byId.values()) {
+    if (ring && ring.visible) {
+      const s = 1 + 0.15 * Math.sin(t * 3);
+      ring.scale.set(s, s, s);
+      ring.material.opacity = reduceMotion ? 0.9 : 0.55 + 0.4 * Math.sin(t * 3);
+    }
+    if (n.shape === "gear" && !reduceMotion) byId.get(n.id).mesh.rotation.z = t * 0.6;
+  }
+  if (capture) swing(t);
+  controls.update();
+  renderer.render(scene, camera);
+  labels.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
