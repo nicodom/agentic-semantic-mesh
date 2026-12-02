@@ -39,6 +39,8 @@ The system has two agent modes over one event platform:
  Postgres + pgvector (retrieval) · Neo4j (semantic graph) · OpenTelemetry + Langfuse (traces, cost, evals)
 ```
 
+Languages: Flink SQL for stream processing; Python for the event generator and data tooling; TypeScript with [Effect](https://effect.website) for the agents, MCP servers and workflow workers ([ADR 0024](docs/adr/0024-python-for-data-typescript-effect-for-agents.md)). They meet only through Kafka topics with Avro schemas and through MCP.
+
 ## Milestones
 
 | | Milestone | Shows |

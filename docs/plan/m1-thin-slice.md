@@ -59,20 +59,30 @@ Issue: [#10](https://github.com/nicodom/agentic-semantic-mesh/issues/10)
 - A separate materialization job copies raw-event and metric topics into unpartitioned Iceberg tables with Kafka partition, offset and timestamp columns, the part Tableflow replaces in a Confluent Cloud profile ([ADR 0018](../adr/0018-kafka-topics-first-iceberg-materialization.md)). Compaction is later work ([#28](https://github.com/nicodom/agentic-semantic-mesh/issues/28))
 - Done when the metric topics equal the ground truth window by window on a backfill (a missing window counts as zero), and the Iceberg row counts equal the topic counts
 
+### 4.5. TypeScript workspace
+
+Issue: [#32](https://github.com/nicodom/agentic-semantic-mesh/issues/32)
+
+From here on, agents and services are TypeScript with Effect; the generator, ground truth and Flink tooling stay Python ([ADR 0024](../adr/0024-python-for-data-typescript-effect-for-agents.md)).
+
+- The toolchain of [ADR 0025](../adr/0025-typescript-toolchain.md): Node 24, pnpm, TypeScript strict, Biome with Effect's language service, Vitest with `@effect/vitest`
+- A pnpm workspace under `ts/` with one package, a minimal Effect program and its test
+- `make install lint test` and CI run both toolchains
+
 ### 5. Provider interface
 
 Issue: [#11](https://github.com/nicodom/agentic-semantic-mesh/issues/11)
 
-- One interface: messages, tool definitions, tool calls, token usage
-- Adapters: Claude, OpenAI, Ollama; normalise tool-calling differences
+- One interface in TypeScript with Effect: messages, tool definitions, tool calls, token usage, typed errors
+- Adapters on the official SDKs: Claude, OpenAI, Ollama; normalise tool-calling differences. Not Effect's `ai` module, which would do this for us (ADR 0024)
 - Unit tests with recorded responses (no paid calls in CI)
 
 ### 6. Assistant agent with raw tools
 
 Issue: [#12](https://github.com/nicodom/agentic-semantic-mesh/issues/12)
 
-- Tools: query Iceberg tables → **ADR** on the query engine (DuckDB with PyIceberg vs Trino), and read the latest metrics from Kafka
-- An agent loop written directly against the interface (no framework)
+- Tools: query Iceberg tables → **ADR** on the query engine, used from TypeScript (DuckDB in-process vs Trino as a service), and read the latest metrics from Kafka
+- An agent loop written directly against the interface (no framework), with retries, timeouts and limits as Effect values
 - A fixed set of about five questions, e.g. "What is checkout conversion in the last 5 minutes?", "Is any payment provider failing more than usual?", "When did the drop start?"
 
 ### 7. Observability
@@ -80,14 +90,14 @@ Issue: [#12](https://github.com/nicodom/agentic-semantic-mesh/issues/12)
 Issue: [#13](https://github.com/nicodom/agentic-semantic-mesh/issues/13)
 
 - Langfuse in Compose
-- OpenTelemetry instrumentation with GenAI semantic conventions: one trace per question, a span per LLM call and per tool call, token counts and cost
+- OpenTelemetry instrumentation through `@effect/opentelemetry`, with GenAI semantic conventions: one trace per question, a span per LLM call and per tool call, token counts and cost
 
 ### 8. Evals
 
 Issue: [#14](https://github.com/nicodom/agentic-semantic-mesh/issues/14)
 
-- About 10 cases as data, expected answers derived from the ground-truth log
-- `pytest` harness: exact checks for numbers and timestamps, an LLM judge only where wording varies
+- About 10 cases as data: a Python script derives expected answers from the ground-truth log into a committed JSONL file ([ADR 0026](../adr/0026-eval-cases-in-python-run-in-vitest.md))
+- Vitest harness running the agent in-process: exact checks for numbers and timestamps, an LLM judge only where wording varies
 - One run per provider; a results table with accuracy, latency and cost per answer; scores pushed to Langfuse
 
 ### 9. Close M1

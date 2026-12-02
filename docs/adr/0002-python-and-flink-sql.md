@@ -1,6 +1,6 @@
 # 2. Python for agents and services, Flink SQL for stream processing
 
-Status: Accepted (2026-10-27)
+Status: Superseded by [24](0024-python-for-data-typescript-effect-for-agents.md) (2026-12-01)
 
 ## Context
 
