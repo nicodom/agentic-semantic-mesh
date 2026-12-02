@@ -2,19 +2,24 @@
 
 TOPIC ?= shop.payment_attempted
 
-install:  ## Install Python and dependencies into .venv
+install:  ## Install Python and TypeScript dependencies
 	uv sync
+	pnpm -C ts install
 
-lint:  ## Lint and check formatting
+lint:  ## Lint, check formatting, and type-check TypeScript
 	uv run ruff check
 	uv run ruff format --check
+	pnpm -C ts lint
+	pnpm -C ts typecheck
 
 fmt:  ## Fix lint issues and format
 	uv run ruff check --fix
 	uv run ruff format
+	pnpm -C ts fmt
 
-test:  ## Unit tests (no LLM calls, no running stack)
+test:  ## Unit tests, Python and TypeScript (no LLM calls, no running stack)
 	uv run pytest -m "not eval and not integration"
+	pnpm -C ts test
 
 smoke:  ## Smoke tests against the running stack (after `make up`)
 	uv run pytest -m integration -v
