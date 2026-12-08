@@ -30,3 +30,4 @@ Format and rules: [0001](0001-record-architecture-decisions.md). Never edit an a
 | 24 | [Python for data, TypeScript with Effect for agents and services](0024-python-for-data-typescript-effect-for-agents.md) | Accepted |
 | 25 | [The TypeScript toolchain: Node 24, pnpm, Biome, Vitest, a workspace under `ts/`](0025-typescript-toolchain.md) | Accepted |
 | 26 | [Eval cases built in Python, run in Vitest, results in Langfuse](0026-eval-cases-in-python-run-in-vitest.md) | Accepted |
+| 27 | [Provider interface: our own types, three adapters, typed errors, one reasoning setting](0027-provider-interface-design.md) | Accepted |
