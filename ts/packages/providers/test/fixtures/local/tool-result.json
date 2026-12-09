@@ -1,0 +1,161 @@
+{
+  "scenario": "tool-result",
+  "provider": "local",
+  "recordedAt": "2026-12-09T12:03:18.969Z",
+  "request": {
+    "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
+    "items": [
+      {
+        "type": "user",
+        "text": "How many orders were placed in the minute starting 2026-11-25T12:44:00Z?"
+      },
+      {
+        "type": "reasoning",
+        "provider": "local",
+        "summary": "Okay, the user is asking for the number of orders placed in a specific minute: starting at 2026-11-25T12:44:00Z. Let me check the tools available. There's the orders_per_minute function which takes a minute parameter in ISO 8601 format. That's exactly what's needed here. The other tool is about payment failure rates, which isn't relevant here. So I should call orders_per_minute with the provided time. No need to involve the payment tool. Just make sure the argument is correctly formatted as a JSON object with the minute key.\n",
+        "data": "Okay, the user is asking for the number of orders placed in a specific minute: starting at 2026-11-25T12:44:00Z. Let me check the tools available. There's the orders_per_minute function which takes a minute parameter in ISO 8601 format. That's exactly what's needed here. The other tool is about payment failure rates, which isn't relevant here. So I should call orders_per_minute with the provided time. No need to involve the payment tool. Just make sure the argument is correctly formatted as a JSON object with the minute key.\n"
+      },
+      {
+        "type": "tool_call",
+        "id": "call_wb2ypjc0",
+        "name": "orders_per_minute",
+        "arguments": {
+          "minute": "2026-11-25T12:44:00Z"
+        }
+      },
+      {
+        "type": "tool_result",
+        "callId": "call_wb2ypjc0",
+        "content": "{\"orders\": 11}",
+        "isError": false
+      }
+    ],
+    "tools": [
+      {
+        "name": "orders_per_minute",
+        "description": "Number of orders placed in one minute.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "minute": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": ["minute"],
+          "additionalProperties": true
+        }
+      },
+      {
+        "name": "payment_failure_rate",
+        "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": ["stripe", "adyen", "paypal"]
+            },
+            "window_start": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": ["provider", "window_start"],
+          "additionalProperties": true
+        }
+      }
+    ],
+    "maxOutputTokens": 2000,
+    "reasoning": "low"
+  },
+  "env": {},
+  "exchanges": [
+    {
+      "url": "http://localhost:11434/api/chat",
+      "method": "POST",
+      "requestBody": {
+        "model": "qwen3:14b",
+        "stream": false,
+        "think": true,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC."
+          },
+          {
+            "role": "user",
+            "content": "How many orders were placed in the minute starting 2026-11-25T12:44:00Z?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "thinking": "Okay, the user is asking for the number of orders placed in a specific minute: starting at 2026-11-25T12:44:00Z. Let me check the tools available. There's the orders_per_minute function which takes a minute parameter in ISO 8601 format. That's exactly what's needed here. The other tool is about payment failure rates, which isn't relevant here. So I should call orders_per_minute with the provided time. No need to involve the payment tool. Just make sure the argument is correctly formatted as a JSON object with the minute key.\n",
+            "tool_calls": [
+              {
+                "function": {
+                  "name": "orders_per_minute",
+                  "arguments": {
+                    "minute": "2026-11-25T12:44:00Z"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_name": "orders_per_minute",
+            "content": "{\"orders\": 11}"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "orders_per_minute",
+              "description": "Number of orders placed in one minute.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "minute": {
+                    "type": "string",
+                    "description": "ISO 8601 start, UTC"
+                  }
+                },
+                "required": ["minute"],
+                "additionalProperties": true
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "payment_failure_rate",
+              "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": ["stripe", "adyen", "paypal"]
+                  },
+                  "window_start": {
+                    "type": "string",
+                    "description": "ISO 8601 start, UTC"
+                  }
+                },
+                "required": ["provider", "window_start"],
+                "additionalProperties": true
+              }
+            }
+          }
+        ],
+        "options": {
+          "num_predict": 2000
+        }
+      },
+      "status": 200,
+      "responseBody": "{\"model\":\"qwen3:14b\",\"created_at\":\"2026-12-09T12:03:18.968267Z\",\"message\":{\"role\":\"assistant\",\"content\":\"In the minute starting at 2026-11-25T12:44:00Z, **11 orders** were placed.\",\"thinking\":\"Okay, the user asked for the number of orders in the minute starting at 2026-11-25T12:44:00Z. I called the orders_per_minute function with that time. The response came back with {\\\"orders\\\": 11}. So the answer is 11 orders. I need to present that clearly. Let me check if there's any other info needed, but the user just wanted the count. Alright, state the number and the time frame again for clarity.\\n\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":8747715125,\"load_duration\":945875,\"prompt_eval_count\":472,\"prompt_eval_cached_count\":296,\"prompt_eval_duration\":996225000,\"eval_count\":148,\"eval_duration\":7731420000}"
+    }
+  ]
+}

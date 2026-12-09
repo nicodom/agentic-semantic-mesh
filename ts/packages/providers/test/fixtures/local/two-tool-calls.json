@@ -1,0 +1,121 @@
+{
+  "scenario": "two-tool-calls",
+  "provider": "local",
+  "recordedAt": "2026-12-09T12:03:10.216Z",
+  "request": {
+    "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
+    "items": [
+      {
+        "type": "user",
+        "text": "Compare the payment failure rates of stripe and adyen in the window starting 2026-11-25T12:40:00Z. Call both tools at once."
+      }
+    ],
+    "tools": [
+      {
+        "name": "orders_per_minute",
+        "description": "Number of orders placed in one minute.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "minute": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": ["minute"],
+          "additionalProperties": true
+        }
+      },
+      {
+        "name": "payment_failure_rate",
+        "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": ["stripe", "adyen", "paypal"]
+            },
+            "window_start": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": ["provider", "window_start"],
+          "additionalProperties": true
+        }
+      }
+    ],
+    "maxOutputTokens": 2000,
+    "reasoning": "low"
+  },
+  "env": {},
+  "exchanges": [
+    {
+      "url": "http://localhost:11434/api/chat",
+      "method": "POST",
+      "requestBody": {
+        "model": "qwen3:14b",
+        "stream": false,
+        "think": true,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC."
+          },
+          {
+            "role": "user",
+            "content": "Compare the payment failure rates of stripe and adyen in the window starting 2026-11-25T12:40:00Z. Call both tools at once."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "orders_per_minute",
+              "description": "Number of orders placed in one minute.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "minute": {
+                    "type": "string",
+                    "description": "ISO 8601 start, UTC"
+                  }
+                },
+                "required": ["minute"],
+                "additionalProperties": true
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "payment_failure_rate",
+              "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": ["stripe", "adyen", "paypal"]
+                  },
+                  "window_start": {
+                    "type": "string",
+                    "description": "ISO 8601 start, UTC"
+                  }
+                },
+                "required": ["provider", "window_start"],
+                "additionalProperties": true
+              }
+            }
+          }
+        ],
+        "options": {
+          "num_predict": 2000
+        }
+      },
+      "status": 200,
+      "responseBody": "{\"model\":\"qwen3:14b\",\"created_at\":\"2026-12-09T12:03:10.214451Z\",\"message\":{\"role\":\"assistant\",\"content\":\"\",\"thinking\":\"Okay, the user wants to compare the payment failure rates of Stripe and Adyen for a specific 5-minute window. Let me check the tools available.\\n\\nFirst, there's the payment_failure_rate function. It takes the provider (which can be stripe, adyen, or paypal) and the window_start time. The user specified the window starting at 2026-11-25T12:40:00Z. Since they want both Stripe and Adyen, I need to call this function twice, once for each provider. \\n\\nWait, the user said \\\"call both tools at once.\\\" But looking at the tools, there's only one function for payment_failure_rate. The other tool is orders_per_minute, which isn't relevant here. So maybe the user meant to call the payment_failure_rate function twice with different providers. \\n\\nI should make two separate tool calls. Each will have the same window_start but different provider parameters. Let me structure the JSON for each. First for Stripe, then for Adyen. That way, I can get both failure rates and compare them as the user requested.\\n\",\"tool_calls\":[{\"id\":\"call_el87d5i9\",\"function\":{\"index\":0,\"name\":\"payment_failure_rate\",\"arguments\":{\"provider\":\"stripe\",\"window_start\":\"2026-11-25T12:40:00Z\"}}},{\"id\":\"call_10tyhpra\",\"function\":{\"index\":1,\"name\":\"payment_failure_rate\",\"arguments\":{\"provider\":\"adyen\",\"window_start\":\"2026-11-25T12:40:00Z\"}}}]},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":18787202833,\"load_duration\":1215750,\"prompt_eval_count\":293,\"prompt_eval_cached_count\":244,\"prompt_eval_duration\":354376000,\"eval_count\":328,\"eval_duration\":18426926000}"
+    }
+  ]
+}
