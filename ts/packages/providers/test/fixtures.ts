@@ -85,7 +85,11 @@ export const replayFetch = (recorded: ReadonlyArray<Exchange>): typeof fetch => 
         status: 400,
       });
     }
-    return new Response(exchange.responseBody, { status: exchange.status });
+    // Every provider answers in JSON; the SDKs choose how to parse a body by its content type.
+    return new Response(exchange.responseBody, {
+      status: exchange.status,
+      headers: { "content-type": "application/json" },
+    });
   }) as typeof fetch;
 };
 
