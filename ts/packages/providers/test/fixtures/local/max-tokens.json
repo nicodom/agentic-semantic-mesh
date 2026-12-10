@@ -1,7 +1,7 @@
 {
   "scenario": "max-tokens",
   "provider": "local",
-  "recordedAt": "2026-12-09T12:03:20.024Z",
+  "recordedAt": "2026-12-10T14:54:36.212Z",
   "request": {
     "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
     "items": [
@@ -22,7 +22,9 @@
               "description": "ISO 8601 start, UTC"
             }
           },
-          "required": ["minute"],
+          "required": [
+            "minute"
+          ],
           "additionalProperties": true
         }
       },
@@ -34,14 +36,21 @@
           "properties": {
             "provider": {
               "type": "string",
-              "enum": ["stripe", "adyen", "paypal"]
+              "enum": [
+                "stripe",
+                "adyen",
+                "paypal"
+              ]
             },
             "window_start": {
               "type": "string",
               "description": "ISO 8601 start, UTC"
             }
           },
-          "required": ["provider", "window_start"],
+          "required": [
+            "provider",
+            "window_start"
+          ],
           "additionalProperties": true
         }
       }
@@ -82,7 +91,9 @@
                     "description": "ISO 8601 start, UTC"
                   }
                 },
-                "required": ["minute"],
+                "required": [
+                  "minute"
+                ],
                 "additionalProperties": true
               }
             }
@@ -97,14 +108,21 @@
                 "properties": {
                   "provider": {
                     "type": "string",
-                    "enum": ["stripe", "adyen", "paypal"]
+                    "enum": [
+                      "stripe",
+                      "adyen",
+                      "paypal"
+                    ]
                   },
                   "window_start": {
                     "type": "string",
                     "description": "ISO 8601 start, UTC"
                   }
                 },
-                "required": ["provider", "window_start"],
+                "required": [
+                  "provider",
+                  "window_start"
+                ],
                 "additionalProperties": true
               }
             }
@@ -115,7 +133,7 @@
         }
       },
       "status": 200,
-      "responseBody": "{\"model\":\"qwen3:14b\",\"created_at\":\"2026-12-09T12:03:20.02098Z\",\"message\":{\"role\":\"assistant\",\"content\":\"1. Conversion rate\\n2. Average order value\\n3. Customer acquisition cost\"},\"done\":true,\"done_reason\":\"length\",\"total_duration\":1045822959,\"load_duration\":644792,\"prompt_eval_count\":273,\"prompt_eval_cached_count\":244,\"prompt_eval_duration\":231870000,\"eval_count\":16,\"eval_duration\":808724000}"
+      "responseBody": "{\"model\":\"qwen3:14b\",\"created_at\":\"2026-12-10T14:54:36.209562Z\",\"message\":{\"role\":\"assistant\",\"content\":\"1. Conversion rate  \\n2. Average order value  \\n3. Customer acquisition cost\"},\"done\":true,\"done_reason\":\"length\",\"total_duration\":971266834,\"load_duration\":900459,\"prompt_eval_count\":273,\"prompt_eval_cached_count\":244,\"prompt_eval_duration\":228724000,\"eval_count\":16,\"eval_duration\":731325000}"
     }
   ]
 }

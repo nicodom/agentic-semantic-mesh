@@ -1,7 +1,7 @@
 {
   "scenario": "one-tool-call",
   "provider": "local",
-  "recordedAt": "2026-12-09T12:02:51.422Z",
+  "recordedAt": "2026-12-10T14:54:06.469Z",
   "request": {
     "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
     "items": [
@@ -22,7 +22,9 @@
               "description": "ISO 8601 start, UTC"
             }
           },
-          "required": ["minute"],
+          "required": [
+            "minute"
+          ],
           "additionalProperties": true
         }
       },
@@ -34,14 +36,21 @@
           "properties": {
             "provider": {
               "type": "string",
-              "enum": ["stripe", "adyen", "paypal"]
+              "enum": [
+                "stripe",
+                "adyen",
+                "paypal"
+              ]
             },
             "window_start": {
               "type": "string",
               "description": "ISO 8601 start, UTC"
             }
           },
-          "required": ["provider", "window_start"],
+          "required": [
+            "provider",
+            "window_start"
+          ],
           "additionalProperties": true
         }
       }
@@ -82,7 +91,9 @@
                     "description": "ISO 8601 start, UTC"
                   }
                 },
-                "required": ["minute"],
+                "required": [
+                  "minute"
+                ],
                 "additionalProperties": true
               }
             }
@@ -97,14 +108,21 @@
                 "properties": {
                   "provider": {
                     "type": "string",
-                    "enum": ["stripe", "adyen", "paypal"]
+                    "enum": [
+                      "stripe",
+                      "adyen",
+                      "paypal"
+                    ]
                   },
                   "window_start": {
                     "type": "string",
                     "description": "ISO 8601 start, UTC"
                   }
                 },
-                "required": ["provider", "window_start"],
+                "required": [
+                  "provider",
+                  "window_start"
+                ],
                 "additionalProperties": true
               }
             }
@@ -115,7 +133,7 @@
         }
       },
       "status": 200,
-      "responseBody": "{\"model\":\"qwen3:14b\",\"created_at\":\"2026-12-09T12:02:51.419714Z\",\"message\":{\"role\":\"assistant\",\"content\":\"\",\"thinking\":\"Okay, the user is asking for the number of orders placed in a specific minute: starting at 2026-11-25T12:44:00Z. Let me check the tools available. There's the orders_per_minute function which takes a minute parameter in ISO 8601 format. That's exactly what's needed here. The other tool is about payment failure rates, which isn't relevant here. So I should call orders_per_minute with the provided time. No need to involve the payment tool. Just make sure the argument is correctly formatted as a JSON object with the minute key.\\n\",\"tool_calls\":[{\"id\":\"call_wb2ypjc0\",\"function\":{\"index\":0,\"name\":\"orders_per_minute\",\"arguments\":{\"minute\":\"2026-11-25T12:44:00Z\"}}}]},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":9185954958,\"load_duration\":2053167,\"prompt_eval_count\":282,\"prompt_eval_cached_count\":244,\"prompt_eval_duration\":352080000,\"eval_count\":173,\"eval_duration\":8821284000}"
+      "responseBody": "{\"model\":\"qwen3:14b\",\"created_at\":\"2026-12-10T14:54:06.465976Z\",\"message\":{\"role\":\"assistant\",\"content\":\"\",\"thinking\":\"Okay, the user is asking for the number of orders placed in the minute starting at 2026-11-25T12:44:00Z. Let me check the tools available. There's the orders_per_minute function which takes a minute parameter in ISO 8601 format. The question specifies the exact start time of the minute, so I need to use that as the argument. The function should return the number of orders for that specific minute. I don't see any other parameters needed here. So I should call orders_per_minute with the provided time.\\n\",\"tool_calls\":[{\"id\":\"call_5iakf8lp\",\"function\":{\"index\":0,\"name\":\"orders_per_minute\",\"arguments\":{\"minute\":\"2026-11-25T12:44:00Z\"}}}]},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":8805634209,\"load_duration\":887834,\"prompt_eval_count\":282,\"prompt_eval_cached_count\":244,\"prompt_eval_duration\":348565000,\"eval_count\":167,\"eval_duration\":8451855000}"
     }
   ]
 }

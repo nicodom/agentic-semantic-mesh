@@ -1,7 +1,7 @@
 {
   "scenario": "plain-answer",
   "provider": "local",
-  "recordedAt": "2026-12-09T12:02:42.228Z",
+  "recordedAt": "2026-12-10T14:53:57.649Z",
   "request": {
     "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
     "items": [
@@ -22,7 +22,9 @@
               "description": "ISO 8601 start, UTC"
             }
           },
-          "required": ["minute"],
+          "required": [
+            "minute"
+          ],
           "additionalProperties": true
         }
       },
@@ -34,14 +36,21 @@
           "properties": {
             "provider": {
               "type": "string",
-              "enum": ["stripe", "adyen", "paypal"]
+              "enum": [
+                "stripe",
+                "adyen",
+                "paypal"
+              ]
             },
             "window_start": {
               "type": "string",
               "description": "ISO 8601 start, UTC"
             }
           },
-          "required": ["provider", "window_start"],
+          "required": [
+            "provider",
+            "window_start"
+          ],
           "additionalProperties": true
         }
       }
@@ -82,7 +91,9 @@
                     "description": "ISO 8601 start, UTC"
                   }
                 },
-                "required": ["minute"],
+                "required": [
+                  "minute"
+                ],
                 "additionalProperties": true
               }
             }
@@ -97,14 +108,21 @@
                 "properties": {
                   "provider": {
                     "type": "string",
-                    "enum": ["stripe", "adyen", "paypal"]
+                    "enum": [
+                      "stripe",
+                      "adyen",
+                      "paypal"
+                    ]
                   },
                   "window_start": {
                     "type": "string",
                     "description": "ISO 8601 start, UTC"
                   }
                 },
-                "required": ["provider", "window_start"],
+                "required": [
+                  "provider",
+                  "window_start"
+                ],
                 "additionalProperties": true
               }
             }
@@ -115,7 +133,7 @@
         }
       },
       "status": 200,
-      "responseBody": "{\"model\":\"qwen3:14b\",\"created_at\":\"2026-12-09T12:02:42.219433Z\",\"message\":{\"role\":\"assistant\",\"content\":\"Checkout conversion measures the percentage of customers who complete a purchase after adding items to their cart.\",\"thinking\":\"Okay, the user is asking what checkout conversion measures. Let me think. Checkout conversion rate is a metric that measures the percentage of visitors who complete a purchase after adding items to their cart. It's calculated by dividing the number of completed purchases by the total number of cart additions. This metric helps businesses understand how effectively their checkout process is working. But wait, the user wants a single sentence. So I need to be concise. Let me make sure I'm not mixing up any terms. Yes, checkout conversion specifically looks at the transition from adding items to the cart to completing the purchase. No tools needed here since it's a general definition.\\n\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":7871497959,\"load_duration\":2825250,\"prompt_eval_count\":265,\"prompt_eval_cached_count\":244,\"prompt_eval_duration\":262850000,\"eval_count\":152,\"eval_duration\":7597564000}"
+      "responseBody": "{\"model\":\"qwen3:14b\",\"created_at\":\"2026-12-10T14:53:57.637314Z\",\"message\":{\"role\":\"assistant\",\"content\":\"Checkout conversion measures the percentage of website visitors who complete a purchase after adding items to their shopping cart.\",\"thinking\":\"Okay, the user is asking what checkout conversion measures, and they want a single sentence answer without using any tools. Let me think.\\n\\nCheckout conversion rate typically measures the percentage of visitors who complete a purchase after adding items to their cart. It's a key metric in e-commerce that indicates how effectively a website converts browsing into actual sales. The user might be looking for a concise definition, so I need to make sure it's clear and to the point. Since they mentioned not to use tools, I don't need to call any functions here. Just provide the straightforward answer.\\n\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":16566360000,\"load_duration\":8201098000,\"prompt_eval_count\":265,\"prompt_eval_cached_count\":0,\"prompt_eval_duration\":1481814000,\"eval_count\":140,\"eval_duration\":6865430000}"
     }
   ]
 }
