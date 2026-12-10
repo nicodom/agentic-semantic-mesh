@@ -3,6 +3,8 @@
  * tests (ADR 0027). Each covers one behaviour the agent loop depends on.
  */
 import { Schema } from "effect";
+import type { ProviderName } from "../src/config.ts";
+import type { ProviderError } from "../src/errors.ts";
 import { toolDefinition } from "../src/tools.ts";
 import type { ChatRequest, ChatResponse, Item, StopReason } from "../src/types.ts";
 
@@ -48,7 +50,7 @@ export interface Scenario {
   readonly env?: Readonly<Record<string, string>>;
   readonly expect:
     | { readonly stopReason: StopReason; readonly toolCalls?: number }
-    | { readonly error: string };
+    | { readonly error: Readonly<Record<ProviderName, ProviderError["_tag"]>> };
 }
 
 const outageQuestion = ask(
@@ -112,6 +114,12 @@ export const scenarios: ReadonlyArray<Scenario> = [
       OPENAI_API_KEY: "sk-invalid",
     },
     // Ollama has no authentication: an unknown model is its request error.
-    expect: { error: "InvalidRequest" },
+    expect: {
+      error: {
+        local: "InvalidRequest",
+        anthropic: "AuthenticationFailed",
+        openai: "AuthenticationFailed",
+      },
+    },
   },
 ];
