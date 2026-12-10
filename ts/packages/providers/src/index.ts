@@ -1,3 +1,4 @@
+export { AnthropicProvider } from "./anthropic.ts";
 export * from "./config.ts";
 export * from "./errors.ts";
 export { OllamaProvider } from "./ollama.ts";
