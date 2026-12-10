@@ -73,8 +73,9 @@ From here on, agents and services are TypeScript with Effect; the generator, gro
 
 Issue: [#11](https://github.com/nicodom/agentic-semantic-mesh/issues/11)
 
-- One interface in TypeScript with Effect: messages, tool definitions, tool calls, token usage, typed errors
-- Adapters on the official SDKs: Claude, OpenAI, Ollama; normalise tool-calling differences. Not Effect's `ai` module, which would do this for us (ADR 0024)
+- One interface in TypeScript with Effect ([ADR 0027](../adr/0027-provider-interface-design.md)): our own conversation types, tool definitions from Effect `Schema`, normalised stop reasons, token usage including reasoning, typed errors; retries and timeouts as Effect schedules. Not Effect's `ai` module, which would do this for us (ADR 0024)
+- Adapters: Claude (Messages API), OpenAI (Responses API, stateless), Ollama (native `/api/chat` over HTTP); one reasoning setting (`off`/`low`/`medium`/`high`) translated per provider. No streaming yet
+- Defaults: Claude Opus 5.5, GPT-6.2 Astra, Qwen3 14B, reasoning `low`; each overridable in `.env`
 - Unit tests with recorded responses (no paid calls in CI)
 
 ### 6. Assistant agent with raw tools

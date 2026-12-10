@@ -19,7 +19,13 @@
     "skipLibCheck": true,
     // Effect diagnostics (e.g. an Effect created but never run), reported by `effect-tsgo tsc`.
     // Unstable Effect APIs fail the check unless allowed here: @effect/vitest's test helpers are
-    // marked unstable, which is acceptable for tests at a pinned version.
-    "plugins": [{ "name": "@effect/language-service", "allowedUnstableApis": ["@effect/vitest"] }]
+    // marked unstable, which is acceptable for tests at a pinned version; effect/http is unstable
+    // as a whole in Effect 4.1, and the Ollama adapter uses it (ADR 0027).
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "allowedUnstableApis": ["@effect/vitest", "effect/http"]
+      }
+    ]
   }
 }
