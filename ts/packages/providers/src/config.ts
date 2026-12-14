@@ -20,6 +20,12 @@ export const reasoningLevel: Config.Config<ReasoningLevel> = Config.Literals(
   "LLM_REASONING",
 ).pipe(Config.withDefault("low" as const));
 
+/** Claude's API key (redacted, so it never reaches a log) and model (ADR 0027). */
+export const anthropicConfig = Config.all({
+  apiKey: Config.Redacted("ANTHROPIC_API_KEY"),
+  model: Config.String("ANTHROPIC_MODEL").pipe(Config.withDefault("claude-opus-5-5")),
+});
+
 /** Ollama's address and model (ADR 0014); unset or empty means the local defaults. */
 export const ollamaConfig = Config.all({
   baseUrl: Config.String("OLLAMA_BASE_URL").pipe(Config.withDefault("http://localhost:11434")),

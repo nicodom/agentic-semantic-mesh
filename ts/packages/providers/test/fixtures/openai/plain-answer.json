@@ -1,0 +1,63 @@
+{
+  "scenario": "plain-answer",
+  "provider": "openai",
+  "recordedAt": "2026-12-10T15:05:07.384Z",
+  "request": {
+    "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
+    "items": [
+      {
+        "type": "user",
+        "text": "In one sentence: what does checkout conversion measure? Use no tools."
+      }
+    ],
+    "tools": [
+      {
+        "name": "orders_per_minute",
+        "description": "Number of orders placed in one minute.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "minute": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": [
+            "minute"
+          ],
+          "additionalProperties": true
+        }
+      },
+      {
+        "name": "payment_failure_rate",
+        "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "stripe",
+                "adyen",
+                "paypal"
+              ]
+            },
+            "window_start": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": [
+            "provider",
+            "window_start"
+          ],
+          "additionalProperties": true
+        }
+      }
+    ],
+    "maxOutputTokens": 2000,
+    "reasoning": "low"
+  },
+  "env": {},
+  "exchanges": []
+}

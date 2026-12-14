@@ -26,7 +26,7 @@ for (const provider of providerNames) {
           );
           if ("error" in scenario.expect) {
             const error = yield* Effect.flip(call);
-            expect(error).toMatchObject({ _tag: scenario.expect.error, provider });
+            expect(error).toMatchObject({ _tag: scenario.expect.error[provider], provider });
             return;
           }
           const response = yield* call;

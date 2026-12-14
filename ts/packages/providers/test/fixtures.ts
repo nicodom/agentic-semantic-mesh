@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { ConfigProvider, Effect, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
+import { AnthropicProvider } from "../src/anthropic.ts";
 import type { ProviderName } from "../src/config.ts";
 import type { ProviderError } from "../src/errors.ts";
 import { OllamaProvider } from "../src/ollama.ts";
@@ -84,13 +85,17 @@ export const replayFetch = (recorded: ReadonlyArray<Exchange>): typeof fetch => 
         status: 400,
       });
     }
-    return new Response(exchange.responseBody, { status: exchange.status });
+    // Every provider answers in JSON; the SDKs choose how to parse a body by its content type.
+    return new Response(exchange.responseBody, {
+      status: exchange.status,
+      headers: { "content-type": "application/json" },
+    });
   }) as typeof fetch;
 };
 
 const layers: Record<ProviderName, Layer.Layer<Provider, unknown, never> | undefined> = {
   local: OllamaProvider.pipe(Layer.provide(FetchHttpClient.layer)),
-  anthropic: undefined,
+  anthropic: AnthropicProvider,
   openai: undefined,
 };
 
@@ -109,6 +114,13 @@ export const chatWith = (
   }).pipe(
     Effect.provide(layer),
     Effect.provideService(FetchHttpClient.Fetch, fetchFn),
-    Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: { ...env } }))),
+    // Fixtures never contain API keys: replays get placeholders, recordings the real ones.
+    Effect.provide(
+      ConfigProvider.layer(
+        ConfigProvider.fromEnv({
+          env: { ANTHROPIC_API_KEY: "replay", OPENAI_API_KEY: "replay", ...env },
+        }),
+      ),
+    ),
   );
 };

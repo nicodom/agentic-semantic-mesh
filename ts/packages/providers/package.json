@@ -10,6 +10,7 @@
     "record": "node --env-file-if-exists=../../../.env scripts/record.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
     "effect": "4.1.7"
   }
 }

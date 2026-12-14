@@ -183,7 +183,7 @@ export const fromOllamaResponse = (
   });
 
 /** Ollama's error responses: `{"error": "..."}` with a 4xx or 5xx status. */
-const statusError = (status: number, text: string): ProviderError => {
+export const statusError = (status: number, text: string): ProviderError => {
   let message = text;
   try {
     const parsed: unknown = JSON.parse(text);
