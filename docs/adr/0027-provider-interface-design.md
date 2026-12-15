@@ -1,6 +1,6 @@
 # 27. Provider interface: our own types, three adapters, typed errors, one reasoning setting
 
-Status: Accepted (2026-12-08)
+Status: Accepted (2026-12-08); its list of errors is superseded by [28](0028-out-of-credit-provider-error.md) (2026-12-15)
 
 ## Context
 
