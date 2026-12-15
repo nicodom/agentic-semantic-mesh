@@ -168,7 +168,8 @@ const ADR = {
   18: "0018-kafka-topics-first-iceberg-materialization", 19: "0019-risk-tiered-autonomy",
   20: "0020-avro-with-confluent-schema-registry", 21: "0021-python-event-generator-with-event-time",
   23: "0023-flink-metric-jobs-and-materialization", 24: "0024-python-for-data-typescript-effect-for-agents",
-  26: "0026-eval-cases-in-python-run-in-vitest",
+  26: "0026-eval-cases-in-python-run-in-vitest", 27: "0027-provider-interface-design",
+  28: "0028-out-of-credit-provider-error",
 };
 
 // Floors, bottom to top.
@@ -209,8 +210,8 @@ const NODES = [
     desc: "Embeddings of descriptors and documentation for retrieval: finding the right data product for a question.", adr: [8] },
 
   // Agents
-  { id: "providers", label: "Provider interface", floor: 2, at: [-14, 3], m: 1, status: "progress", lang: "TypeScript", shape: "box",
-    desc: "One interface for Claude, OpenAI and a local Qwen3 model via Ollama, written directly against the SDKs with typed errors, retries and timeouts in Effect. No agent framework.", adr: [5, 14, 24], issue: 11 },
+  { id: "providers", label: "Provider interface", floor: 2, at: [-14, 3], m: 1, status: "built", lang: "TypeScript", shape: "box",
+    desc: "One interface for Claude, OpenAI and a local Qwen3 model via Ollama, written directly against the SDKs with typed errors, retries and timeouts in Effect. No agent framework.", adr: [5, 14, 24, 27, 28], issue: 11 },
   { id: "assistant", label: "Assistant agent", floor: 2, at: [-6, -4], m: 1, status: "planned", lang: "TypeScript", shape: "agent",
     desc: "Answers questions about the business right now (\"why did conversion drop in the last 10 minutes?\") through tool calls: raw tools in M1, data products through MCP from M2.", adr: [24], issue: 12 },
   { id: "evals", label: "Evals", floor: 2, at: [-13, -6], m: 1, status: "planned", lang: "Python + TypeScript", shape: "box",

@@ -40,6 +40,15 @@ export class ContextTooLong extends Data.TaggedError("ContextTooLong")<{
 }> {}
 
 /**
+ * The account has no credit left or has reached its spend limit (ADR 0028). Only a person can fix
+ * it, in the provider's billing settings.
+ */
+export class OutOfCredit extends Data.TaggedError("OutOfCredit")<{
+  readonly provider: ProviderName;
+  readonly message: string;
+}> {}
+
+/**
  * The model asked for a tool with arguments that are not valid JSON. The agent loop can send this
  * back to the model as a failed tool result, so it can correct itself.
  */
@@ -57,6 +66,7 @@ export type ProviderError =
   | InvalidRequest
   | AuthenticationFailed
   | ContextTooLong
+  | OutOfCredit
   | MalformedToolCall;
 
 export type RetryableError = RateLimited | Overloaded | Timeout;

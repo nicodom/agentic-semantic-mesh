@@ -11,6 +11,7 @@ import {
   AuthenticationFailed,
   ContextTooLong,
   InvalidRequest,
+  OutOfCredit,
   Overloaded,
   type ProviderError,
   RateLimited,
@@ -183,6 +184,9 @@ export const fromAnthropicError = (error: unknown): ProviderError => {
   ) {
     return new AuthenticationFailed({ provider: PROVIDER, message });
   }
+  // 402: no credit left or a spend limit reached (ADR 0028).
+  if (error instanceof Anthropic.APIError && error.type === "billing_error")
+    return new OutOfCredit({ provider: PROVIDER, message });
   if (error instanceof Anthropic.APIError) {
     const status = error.status;
     if (status !== undefined && status >= 500)

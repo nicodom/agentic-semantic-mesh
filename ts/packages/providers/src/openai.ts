@@ -22,6 +22,7 @@ import {
   ContextTooLong,
   InvalidRequest,
   MalformedToolCall,
+  OutOfCredit,
   Overloaded,
   type ProviderError,
   RateLimited,
@@ -184,6 +185,9 @@ export const fromOpenAIError = (error: unknown): ProviderError => {
   if (error instanceof OpenAI.APIConnectionTimeoutError) return new Timeout({ provider: PROVIDER });
   if (error instanceof OpenAI.APIConnectionError)
     return new Overloaded({ provider: PROVIDER, status: undefined, message });
+  // OpenAI uses 429 for an account out of credit too, which no retry can fix (ADR 0028).
+  if (error instanceof OpenAI.RateLimitError && error.type === "insufficient_quota")
+    return new OutOfCredit({ provider: PROVIDER, message });
   if (error instanceof OpenAI.RateLimitError) {
     const seconds = Number(error.headers.get("retry-after"));
     return new RateLimited({

@@ -221,6 +221,24 @@ describe("fromOpenAIError", () => {
     });
   });
 
+  it("tells an account out of credit from a rate limit, though both are 429", () => {
+    const noCredit = OpenAI.APIError.generate(
+      429,
+      // The body OpenAI sent when the account had no credit.
+      {
+        error: {
+          type: "insufficient_quota",
+          code: "credit_balance_exhausted",
+          message: "You have no credits remaining.",
+          param: null,
+        },
+      },
+      "No credits",
+      new Headers(),
+    );
+    expect(fromOpenAIError(noCredit)).toMatchObject({ _tag: "OutOfCredit", provider: "openai" });
+  });
+
   it("keeps a rate limit's retry-after wait", () => {
     const error = fromOpenAIError(apiError(429, "rate limited", { "retry-after": "20" }));
     expect(error).toMatchObject({ _tag: "RateLimited" });
