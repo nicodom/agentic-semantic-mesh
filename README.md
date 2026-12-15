@@ -45,6 +45,47 @@ The system has two agent modes over one event platform:
 
 Languages: Flink SQL for stream processing; Python for the event generator and data tooling; TypeScript with [Effect](https://effect.website) for the agents, MCP servers and workflow workers ([ADR 0024](docs/adr/0024-python-for-data-typescript-effect-for-agents.md)). They meet only through Kafka topics with Avro schemas and through MCP.
 
+### M1 in detail
+
+Two diagrams of milestone M1, kept up to date as steps land: solid boxes are built, dashed ones are planned.
+
+The data path, from generated events to metrics and the lake:
+
+```mermaid
+flowchart LR
+  gen["Event generator<br/>Python · live or backfill"] -->|Avro| events[["shop.* topics"]]
+  gen -.->|schemas| registry["Schema Registry"]
+  gen --> truth[("Ground truth<br/>JSONL")]
+  events --> jobs["Flink SQL metric jobs<br/>orders · funnel · payments"] --> metrics[["metrics.* topics"]]
+  events & metrics --> mat["Materialization job<br/>Flink SQL"] --> lake[("Iceberg tables<br/>REST catalog · RustFS")]
+
+  classDef built fill:#dcfce7,stroke:#16a34a,color:#14532d
+  class gen,events,registry,truth,jobs,metrics,mat,lake built
+```
+
+The agent side, which answers questions from that data and is scored against the ground truth:
+
+```mermaid
+flowchart LR
+  question(["Question"]) --> assistant["Assistant agent<br/>own loop, no framework"]
+  assistant -->|chat| provider["Provider interface<br/>typed errors · retries"]
+  provider --> ollama["Ollama · Qwen3 14B<br/>default for development"]
+  provider --> claude["Claude · Opus 5.5"]
+  provider --> openai["OpenAI · GPT-6.2 Astra"]
+  assistant -->|tool calls| tools["Raw tools"]
+  tools --> metrics[["metrics.* topics"]]
+  tools --> query["Query engine<br/>DuckDB or Trino"] --> lake[("Iceberg tables")]
+  truth[("Ground truth")] --> cases["Eval cases<br/>Python"] --> evals["Evals · Vitest"] -.-> assistant
+  assistant -.-> traces["Traces · Langfuse"]
+
+  classDef built fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef planned fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:5 4,color:#475569
+  class provider,ollama,claude,openai,metrics,lake,truth built
+  class question,assistant,tools,query,cases,evals,traces planned
+```
+
+For a diagram generated from the code itself, see [GitDiagram](https://gitdiagram.com/nicodom/agentic-semantic-mesh); it is regenerated on request, so it may lag behind the repo.
+
 ## Milestones
 
 | | Milestone | Shows |
