@@ -26,6 +26,12 @@ export const anthropicConfig = Config.all({
   model: Config.String("ANTHROPIC_MODEL").pipe(Config.withDefault("claude-opus-5-5")),
 });
 
+/** OpenAI's API key (redacted) and model (ADR 0027). */
+export const openaiConfig = Config.all({
+  apiKey: Config.Redacted("OPENAI_API_KEY"),
+  model: Config.String("OPENAI_MODEL").pipe(Config.withDefault("gpt-6.2-astra")),
+});
+
 /** Ollama's address and model (ADR 0014); unset or empty means the local defaults. */
 export const ollamaConfig = Config.all({
   baseUrl: Config.String("OLLAMA_BASE_URL").pipe(Config.withDefault("http://localhost:11434")),

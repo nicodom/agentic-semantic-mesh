@@ -3,6 +3,7 @@
  *
  *   pnpm -C ts/packages/providers record local        # free: the local model through Ollama
  *   pnpm -C ts/packages/providers record anthropic    # paid: about six short calls
+ *   pnpm -C ts/packages/providers record openai       # paid: about six short calls
  *
  * Settings come from the repo's .env. Each scenario is written to test/fixtures/<provider>/.
  */
@@ -48,7 +49,11 @@ for (const scenario of scenarios) {
     env: Object.fromEntries(
       Object.entries(scenario.env ?? {}).filter(([key]) => !key.endsWith("_API_KEY")),
     ),
-    exchanges,
+    // A fixture replays the call, not the provider's traffic: rate-limited attempts that a retry
+    // got past are left out (their wait would stall the replay, and OpenAI's name the account).
+    exchanges: Exit.isSuccess(exit)
+      ? exchanges.filter((exchange) => exchange.status !== 429)
+      : exchanges,
   };
   writeFileSync(fixturePath(provider, scenario.name), `${JSON.stringify(fixture, null, 2)}\n`);
   const outcome = Exit.isSuccess(exit)

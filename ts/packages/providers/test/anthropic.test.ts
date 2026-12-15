@@ -175,6 +175,19 @@ describe("fromAnthropicError", () => {
     });
   });
 
+  it("reports a billing error as OutOfCredit", () => {
+    const noCredit = Anthropic.APIError.generate(
+      402,
+      { type: "error", error: { type: "billing_error", message: "Credit balance too low" } },
+      "Credit balance too low",
+      new Headers(),
+    );
+    expect(fromAnthropicError(noCredit)).toMatchObject({
+      _tag: "OutOfCredit",
+      provider: "anthropic",
+    });
+  });
+
   it("keeps a rate limit's retry-after wait", () => {
     const error = fromAnthropicError(apiError(429, "rate limited", { "retry-after": "20" }));
     expect(error).toMatchObject({ _tag: "RateLimited" });

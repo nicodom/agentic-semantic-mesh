@@ -1,0 +1,135 @@
+{
+  "scenario": "max-tokens",
+  "provider": "openai",
+  "recordedAt": "2026-12-15T12:38:05.666Z",
+  "request": {
+    "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
+    "items": [
+      {
+        "type": "user",
+        "text": "List twenty kinds of e-commerce metrics, one per line. Use no tools."
+      }
+    ],
+    "tools": [
+      {
+        "name": "orders_per_minute",
+        "description": "Number of orders placed in one minute.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "minute": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": [
+            "minute"
+          ],
+          "additionalProperties": true
+        }
+      },
+      {
+        "name": "payment_failure_rate",
+        "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "stripe",
+                "adyen",
+                "paypal"
+              ]
+            },
+            "window_start": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": [
+            "provider",
+            "window_start"
+          ],
+          "additionalProperties": true
+        }
+      }
+    ],
+    "maxOutputTokens": 16,
+    "reasoning": "off"
+  },
+  "env": {},
+  "exchanges": [
+    {
+      "url": "https://api.openai.com/v1/responses",
+      "method": "POST",
+      "requestBody": {
+        "model": "gpt-6.2-astra",
+        "instructions": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
+        "input": [
+          {
+            "role": "user",
+            "content": "List twenty kinds of e-commerce metrics, one per line. Use no tools."
+          }
+        ],
+        "max_output_tokens": 16,
+        "store": false,
+        "reasoning": {
+          "effort": "low",
+          "summary": "auto"
+        },
+        "tools": [
+          {
+            "type": "function",
+            "name": "orders_per_minute",
+            "description": "Number of orders placed in one minute.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "minute": {
+                  "type": "string",
+                  "description": "ISO 8601 start, UTC"
+                }
+              },
+              "required": [
+                "minute"
+              ],
+              "additionalProperties": true
+            },
+            "strict": false
+          },
+          {
+            "type": "function",
+            "name": "payment_failure_rate",
+            "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "stripe",
+                    "adyen",
+                    "paypal"
+                  ]
+                },
+                "window_start": {
+                  "type": "string",
+                  "description": "ISO 8601 start, UTC"
+                }
+              },
+              "required": [
+                "provider",
+                "window_start"
+              ],
+              "additionalProperties": true
+            },
+            "strict": false
+          }
+        ]
+      },
+      "status": 200,
+      "responseBody": "{\n  \"access_programs\": {\n    \"cyber\": \"standard\"\n  },\n  \"background\": false,\n  \"billing\": {\n    \"payer\": \"developer\"\n  },\n  \"completed_at\": null,\n  \"created_at\": 1797338284,\n  \"error\": null,\n  \"frequency_penalty\": 0.0,\n  \"id\": \"resp_0e0508427ff7d729016b2134ac1b4c87d2adb632e870f36c27\",\n  \"image\": {\n    \"context_compression\": \"disabled\"\n  },\n  \"incomplete_details\": {\n    \"reason\": \"max_output_tokens\"\n  },\n  \"input_transformations\": [],\n  \"instructions\": \"You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.\",\n  \"max_output_tokens\": 16,\n  \"max_tool_calls\": null,\n  \"model\": \"gpt-6.2-astra\",\n  \"moderation\": null,\n  \"object\": \"response\",\n  \"output\": [\n    {\n      \"content\": [\n        {\n          \"annotations\": [],\n          \"logprobs\": [],\n          \"text\": \"Orders per minute  \\nGross sales  \\nNet sales  \\nAverage order value\",\n          \"type\": \"output_text\"\n        }\n      ],\n      \"id\": \"msg_0e0508427ff7d729016b2134ad1be087d2b7cdacecc0ffc155\",\n      \"phase\": \"final_answer\",\n      \"role\": \"assistant\",\n      \"status\": \"incomplete\",\n      \"type\": \"message\"\n    }\n  ],\n  \"parallel_tool_calls\": true,\n  \"presence_penalty\": 0.0,\n  \"previous_response_id\": null,\n  \"prompt_cache_key\": null,\n  \"prompt_cache_retention\": \"24h\",\n  \"reasoning\": {\n    \"context\": \"all_turns\",\n    \"effort\": \"low\",\n    \"mode\": \"standard\",\n    \"summary\": \"detailed\"\n  },\n  \"safety_identifier\": null,\n  \"service_tier\": \"default\",\n  \"status\": \"incomplete\",\n  \"store\": false,\n  \"temperature\": 1.0,\n  \"text\": {\n    \"format\": {\n      \"type\": \"text\"\n    },\n    \"verbosity\": \"medium\"\n  },\n  \"tool_choice\": \"auto\",\n  \"tool_usage\": {\n    \"image_gen\": {\n      \"input_tokens\": 0,\n      \"input_tokens_details\": {\n        \"image_tokens\": 0,\n        \"text_tokens\": 0\n      },\n      \"output_tokens\": 0,\n      \"output_tokens_details\": {\n        \"image_tokens\": 0,\n        \"text_tokens\": 0\n      },\n      \"total_tokens\": 0\n    },\n    \"web_search\": {\n      \"num_requests\": 0\n    }\n  },\n  \"tools\": [\n    {\n      \"description\": \"Number of orders placed in one minute.\",\n      \"name\": \"orders_per_minute\",\n      \"output_schema\": null,\n      \"parameters\": {\n        \"additionalProperties\": true,\n        \"properties\": {\n          \"minute\": {\n            \"description\": \"ISO 8601 start, UTC\",\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"minute\"\n        ],\n        \"type\": \"object\"\n      },\n      \"strict\": false,\n      \"type\": \"function\"\n    },\n    {\n      \"description\": \"Share of failed payment attempts for one payment provider in a 5-minute window.\",\n      \"name\": \"payment_failure_rate\",\n      \"output_schema\": null,\n      \"parameters\": {\n        \"additionalProperties\": true,\n        \"properties\": {\n          \"provider\": {\n            \"enum\": [\n              \"stripe\",\n              \"adyen\",\n              \"paypal\"\n            ],\n            \"type\": \"string\"\n          },\n          \"window_start\": {\n            \"description\": \"ISO 8601 start, UTC\",\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"provider\",\n          \"window_start\"\n        ],\n        \"type\": \"object\"\n      },\n      \"strict\": false,\n      \"type\": \"function\"\n    }\n  ],\n  \"top_logprobs\": 0,\n  \"top_p\": 1.0,\n  \"truncation\": \"disabled\",\n  \"usage\": {\n    \"input_tokens\": 168,\n    \"input_tokens_details\": {\n      \"cache_write_tokens\": 0,\n      \"cache_write_tokens_details\": {\n        \"ttl_12h_tokens\": 0,\n        \"ttl_30m_tokens\": 0\n      },\n      \"cached_tokens\": 0\n    },\n    \"output_tokens\": 16,\n    \"output_tokens_details\": {\n      \"reasoning_tokens\": 0\n    },\n    \"total_tokens\": 184\n  },\n  \"user\": null,\n  \"metadata\": {}\n}"
+    }
+  ]
+}
