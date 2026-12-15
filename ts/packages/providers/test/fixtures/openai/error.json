@@ -1,0 +1,137 @@
+{
+  "scenario": "error",
+  "provider": "openai",
+  "recordedAt": "2026-12-15T12:38:05.798Z",
+  "request": {
+    "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
+    "items": [
+      {
+        "type": "user",
+        "text": "Hello"
+      }
+    ],
+    "tools": [
+      {
+        "name": "orders_per_minute",
+        "description": "Number of orders placed in one minute.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "minute": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": [
+            "minute"
+          ],
+          "additionalProperties": true
+        }
+      },
+      {
+        "name": "payment_failure_rate",
+        "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "stripe",
+                "adyen",
+                "paypal"
+              ]
+            },
+            "window_start": {
+              "type": "string",
+              "description": "ISO 8601 start, UTC"
+            }
+          },
+          "required": [
+            "provider",
+            "window_start"
+          ],
+          "additionalProperties": true
+        }
+      }
+    ],
+    "maxOutputTokens": 2000,
+    "reasoning": "low"
+  },
+  "env": {
+    "OLLAMA_MODEL": "no-such-model:1b"
+  },
+  "exchanges": [
+    {
+      "url": "https://api.openai.com/v1/responses",
+      "method": "POST",
+      "requestBody": {
+        "model": "gpt-6.2-astra",
+        "instructions": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
+        "input": [
+          {
+            "role": "user",
+            "content": "Hello"
+          }
+        ],
+        "max_output_tokens": 2000,
+        "store": false,
+        "reasoning": {
+          "effort": "low",
+          "summary": "auto"
+        },
+        "tools": [
+          {
+            "type": "function",
+            "name": "orders_per_minute",
+            "description": "Number of orders placed in one minute.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "minute": {
+                  "type": "string",
+                  "description": "ISO 8601 start, UTC"
+                }
+              },
+              "required": [
+                "minute"
+              ],
+              "additionalProperties": true
+            },
+            "strict": false
+          },
+          {
+            "type": "function",
+            "name": "payment_failure_rate",
+            "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "stripe",
+                    "adyen",
+                    "paypal"
+                  ]
+                },
+                "window_start": {
+                  "type": "string",
+                  "description": "ISO 8601 start, UTC"
+                }
+              },
+              "required": [
+                "provider",
+                "window_start"
+              ],
+              "additionalProperties": true
+            },
+            "strict": false
+          }
+        ]
+      },
+      "status": 401,
+      "responseBody": "{\n  \"error\": {\n    \"message\": \"Incorrect API key provided: sk-invalid. You can find your API key at https://platform.openai.com/account/api-keys.\",\n    \"type\": \"invalid_request_error\",\n    \"code\": \"invalid_api_key\",\n    \"param\": null\n  },\n  \"status\": 401\n}"
+    }
+  ]
+}

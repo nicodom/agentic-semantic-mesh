@@ -1,7 +1,7 @@
 {
   "scenario": "two-tool-calls",
   "provider": "openai",
-  "recordedAt": "2026-12-10T15:05:07.389Z",
+  "recordedAt": "2026-12-15T12:37:20.278Z",
   "request": {
     "system": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
     "items": [
@@ -59,5 +59,77 @@
     "reasoning": "low"
   },
   "env": {},
-  "exchanges": []
+  "exchanges": [
+    {
+      "url": "https://api.openai.com/v1/responses",
+      "method": "POST",
+      "requestBody": {
+        "model": "gpt-6.2-astra",
+        "instructions": "You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.",
+        "input": [
+          {
+            "role": "user",
+            "content": "Compare the payment failure rates of stripe and adyen in the window starting 2026-11-25T12:40:00Z. Call both tools at once."
+          }
+        ],
+        "max_output_tokens": 2000,
+        "store": false,
+        "reasoning": {
+          "effort": "low",
+          "summary": "auto"
+        },
+        "tools": [
+          {
+            "type": "function",
+            "name": "orders_per_minute",
+            "description": "Number of orders placed in one minute.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "minute": {
+                  "type": "string",
+                  "description": "ISO 8601 start, UTC"
+                }
+              },
+              "required": [
+                "minute"
+              ],
+              "additionalProperties": true
+            },
+            "strict": false
+          },
+          {
+            "type": "function",
+            "name": "payment_failure_rate",
+            "description": "Share of failed payment attempts for one payment provider in a 5-minute window.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "stripe",
+                    "adyen",
+                    "paypal"
+                  ]
+                },
+                "window_start": {
+                  "type": "string",
+                  "description": "ISO 8601 start, UTC"
+                }
+              },
+              "required": [
+                "provider",
+                "window_start"
+              ],
+              "additionalProperties": true
+            },
+            "strict": false
+          }
+        ]
+      },
+      "status": 200,
+      "responseBody": "{\n  \"access_programs\": {\n    \"cyber\": \"standard\"\n  },\n  \"background\": false,\n  \"billing\": {\n    \"payer\": \"developer\"\n  },\n  \"completed_at\": 1797338240,\n  \"created_at\": 1797338237,\n  \"error\": null,\n  \"frequency_penalty\": 0.0,\n  \"id\": \"resp_003194ea3f903582016b21347dad2887d2915d57c3a8e33b52\",\n  \"image\": {\n    \"context_compression\": \"disabled\"\n  },\n  \"incomplete_details\": null,\n  \"input_transformations\": [],\n  \"instructions\": \"You answer questions about an online shop's live metrics. Use the tools to get numbers; never guess them. Times are UTC.\",\n  \"max_output_tokens\": 2000,\n  \"max_tool_calls\": null,\n  \"model\": \"gpt-6.2-astra\",\n  \"moderation\": null,\n  \"object\": \"response\",\n  \"output\": [\n    {\n      \"arguments\": \"{\\\"provider\\\": \\\"stripe\\\", \\\"window_start\\\": \\\"2026-11-25T12:40:00Z\\\"}\",\n      \"call_id\": \"call_77fa941cabd945d7973cee54f6753a0f\",\n      \"id\": \"fc_003194ea3f903582016b21347f279c87d29a09a3a103aa8f08\",\n      \"name\": \"payment_failure_rate\",\n      \"status\": \"completed\",\n      \"type\": \"function_call\"\n    },\n    {\n      \"arguments\": \"{\\\"provider\\\": \\\"adyen\\\", \\\"window_start\\\": \\\"2026-11-25T12:40:00Z\\\"}\",\n      \"call_id\": \"call_f3f86c1ec5074fce93773d98978e92fd\",\n      \"id\": \"fc_003194ea3f903582016b21347fe9a487d292bd40d2fcdb924d\",\n      \"name\": \"payment_failure_rate\",\n      \"status\": \"completed\",\n      \"type\": \"function_call\"\n    }\n  ],\n  \"parallel_tool_calls\": true,\n  \"presence_penalty\": 0.0,\n  \"previous_response_id\": null,\n  \"prompt_cache_key\": null,\n  \"prompt_cache_retention\": \"24h\",\n  \"reasoning\": {\n    \"context\": \"all_turns\",\n    \"effort\": \"low\",\n    \"mode\": \"standard\",\n    \"summary\": \"detailed\"\n  },\n  \"safety_identifier\": null,\n  \"service_tier\": \"default\",\n  \"status\": \"completed\",\n  \"store\": false,\n  \"temperature\": 1.0,\n  \"text\": {\n    \"format\": {\n      \"type\": \"text\"\n    },\n    \"verbosity\": \"medium\"\n  },\n  \"tool_choice\": \"auto\",\n  \"tool_usage\": {\n    \"image_gen\": {\n      \"input_tokens\": 0,\n      \"input_tokens_details\": {\n        \"image_tokens\": 0,\n        \"text_tokens\": 0\n      },\n      \"output_tokens\": 0,\n      \"output_tokens_details\": {\n        \"image_tokens\": 0,\n        \"text_tokens\": 0\n      },\n      \"total_tokens\": 0\n    },\n    \"web_search\": {\n      \"num_requests\": 0\n    }\n  },\n  \"tools\": [\n    {\n      \"description\": \"Number of orders placed in one minute.\",\n      \"name\": \"orders_per_minute\",\n      \"output_schema\": null,\n      \"parameters\": {\n        \"additionalProperties\": true,\n        \"properties\": {\n          \"minute\": {\n            \"description\": \"ISO 8601 start, UTC\",\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"minute\"\n        ],\n        \"type\": \"object\"\n      },\n      \"strict\": false,\n      \"type\": \"function\"\n    },\n    {\n      \"description\": \"Share of failed payment attempts for one payment provider in a 5-minute window.\",\n      \"name\": \"payment_failure_rate\",\n      \"output_schema\": null,\n      \"parameters\": {\n        \"additionalProperties\": true,\n        \"properties\": {\n          \"provider\": {\n            \"enum\": [\n              \"stripe\",\n              \"adyen\",\n              \"paypal\"\n            ],\n            \"type\": \"string\"\n          },\n          \"window_start\": {\n            \"description\": \"ISO 8601 start, UTC\",\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"provider\",\n          \"window_start\"\n        ],\n        \"type\": \"object\"\n      },\n      \"strict\": false,\n      \"type\": \"function\"\n    }\n  ],\n  \"top_logprobs\": 0,\n  \"top_p\": 1.0,\n  \"truncation\": \"disabled\",\n  \"usage\": {\n    \"input_tokens\": 187,\n    \"input_tokens_details\": {\n      \"cache_write_tokens\": 0,\n      \"cache_write_tokens_details\": {\n        \"ttl_12h_tokens\": 0,\n        \"ttl_30m_tokens\": 0\n      },\n      \"cached_tokens\": 0\n    },\n    \"output_tokens\": 85,\n    \"output_tokens_details\": {\n      \"reasoning_tokens\": 0\n    },\n    \"total_tokens\": 272\n  },\n  \"user\": null,\n  \"metadata\": {}\n}"
+    }
+  ]
 }
