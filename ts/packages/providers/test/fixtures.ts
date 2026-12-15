@@ -10,6 +10,7 @@ import { AnthropicProvider } from "../src/anthropic.ts";
 import type { ProviderName } from "../src/config.ts";
 import type { ProviderError } from "../src/errors.ts";
 import { OllamaProvider } from "../src/ollama.ts";
+import { OpenAIProvider } from "../src/openai.ts";
 import { Provider } from "../src/provider.ts";
 import type { ChatRequest, ChatResponse } from "../src/types.ts";
 
@@ -96,7 +97,7 @@ export const replayFetch = (recorded: ReadonlyArray<Exchange>): typeof fetch => 
 const layers: Record<ProviderName, Layer.Layer<Provider, unknown, never> | undefined> = {
   local: OllamaProvider.pipe(Layer.provide(FetchHttpClient.layer)),
   anthropic: AnthropicProvider,
-  openai: undefined,
+  openai: OpenAIProvider,
 };
 
 /** One chat call through a provider's adapter, with the given fetch and settings. */

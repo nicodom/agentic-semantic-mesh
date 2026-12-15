@@ -3,6 +3,7 @@
  *
  *   pnpm -C ts/packages/providers record local        # free: the local model through Ollama
  *   pnpm -C ts/packages/providers record anthropic    # paid: about six short calls
+ *   pnpm -C ts/packages/providers record openai       # paid: about six short calls
  *
  * Settings come from the repo's .env. Each scenario is written to test/fixtures/<provider>/.
  */
